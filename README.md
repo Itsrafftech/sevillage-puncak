@@ -57,9 +57,3 @@ Nama diambil dari tabel `karyawan`. Login memakai cookie bertanda tangan HMAC-SH
    ```
    lalu buka `http://localhost:8000`.
 5. Tanpa env `DB_URL`, aplikasi memakai `localhost:5432`, database `sevillage`, user `postgres` (tanpa password; ubah di `config/koneksi.php` bila perlu).
-
-## Deploy ke Vercel
-
-1. Import repo ke Vercel, **Framework Preset: Other**.
-2. Isi Environment Variables: `DB_URL` (`postgresql://user:pass@host/db?sslmode=require`) dan `APP_KEY` (string acak panjang).
-3. Deploy. Runtime: `vercel-php@0.9.0` (mendukung `pdo_pgsql`).

@@ -1,5 +1,4 @@
 <?php
-// Form pelanggan dipakai bersama oleh tambah.php dan edit.php. Variabel: $v (nilai isian).
 ?>
 <form method="post">
     <?= csrf_field() ?>

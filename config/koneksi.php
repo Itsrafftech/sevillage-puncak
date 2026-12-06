@@ -1,8 +1,4 @@
 <?php
-// Koneksi ke PostgreSQL memakai PDO.
-// Di Vercel: env DB_URL (postgresql://user:pass@host/db?sslmode=require)
-// Di Laragon: kalau DB_URL kosong, pakai localhost:5432 database "sevillage" user "postgres".
-
 $db_url = getenv('DB_URL');
 
 if ($db_url) {
@@ -10,19 +6,19 @@ if ($db_url) {
     $host = $u['host'];
     $port = $u['port'] ?? 5432;
     $nama = ltrim($u['path'], '/');
-    $user = urldecode($u['user'] ?? '');
+    $pengguna = urldecode($u['user'] ?? '');
     $pass = urldecode($u['pass'] ?? '');
     parse_str($u['query'] ?? '', $opsi);
     $ssl  = $opsi['sslmode'] ?? 'require';
     $dsn  = "pgsql:host=$host;port=$port;dbname=$nama;sslmode=$ssl";
 } else {
     $dsn  = 'pgsql:host=localhost;port=5432;dbname=sevillage';
-    $user = 'postgres';
+    $pengguna = 'postgres';
     $pass = '';
 }
 
 try {
-    $db = new PDO($dsn, $user, $pass, [
+    $db = new PDO($dsn, $pengguna, $pass, [
         PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         PDO::ATTR_EMULATE_PREPARES   => false,

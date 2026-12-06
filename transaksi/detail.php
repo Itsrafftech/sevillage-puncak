@@ -1,5 +1,4 @@
 <?php
-// Rincian transaksi beserta tiketnya.
 require_once __DIR__ . '/../config/fungsi.php';
 wajib_akses('transaksi');
 
@@ -11,7 +10,7 @@ $s = $db->prepare("SELECT t.*, p.nama AS nama_pelanggan, k.nama AS nama_kasir, r
     WHERE t.id_transaksi = ?");
 $s->execute([$id]);
 $t = $s->fetch();
-if (!$t) { flash('Transaksi tidak ditemukan.', 'error'); redirect('/transaksi/index.php'); }
+if (!$t) { simpan_pesan('Transaksi tidak ditemukan.', 'error'); alihkan('/transaksi/index.php'); }
 
 $s = $db->prepare('SELECT d.*, l.nama_layanan FROM v_detail_transaksi d JOIN layanan l ON l.id_layanan = d.id_layanan
     WHERE d.id_transaksi = ? ORDER BY d.no_urut');
@@ -33,8 +32,8 @@ require __DIR__ . '/../layout/header.php';
 <div class="kotak">
     <p>
         <b><?= e($t['nama_pelanggan']) ?></b><br>
-        <span class="redup"><?= e(tanggal($t['waktu_transaksi'])) ?> <?= e(substr($t['waktu_transaksi'], 11, 5)) ?> · kasir <?= e($t['nama_kasir']) ?>
-        · kanal <?= e($t['kanal_pemesanan']) ?> · <?= e($t['metode_bayar']) ?></span>
+        <span class="redup"><?= e(tanggal($t['waktu_transaksi'])) ?> <?= e(substr($t['waktu_transaksi'], 11, 5)) ?> - kasir <?= e($t['nama_kasir']) ?>
+        - kanal <?= e($t['kanal_pemesanan']) ?> - <?= e($t['metode_bayar']) ?></span>
         <?php if ($t['id_reservasi']): ?><br><span class="redup">Pelunasan reservasi <?= e($t['id_reservasi']) ?></span><?php endif; ?>
     </p>
     <div class="tabel-wrap"><table>
@@ -52,7 +51,7 @@ require __DIR__ . '/../layout/header.php';
     <div class="tabel-wrap"><table>
         <tr><th>No. tiket</th><th>Layanan</th><th>Tgl kunjungan</th><th>Status</th></tr>
         <?php foreach ($tiket as $k): ?>
-        <tr><td><?= e($k['no_tiket']) ?></td><td><?= e($k['nama_layanan']) ?></td><td><?= e(tanggal($k['tgl_kunjungan'])) ?></td><td><?= badge($k['status_tiket']) ?></td></tr>
+        <tr><td><?= e($k['no_tiket']) ?></td><td><?= e($k['nama_layanan']) ?></td><td><?= e(tanggal($k['tgl_kunjungan'])) ?></td><td><?= label_status($k['status_tiket']) ?></td></tr>
         <?php endforeach; ?>
     </table></div>
     <?php else: ?><p class="redup">Tidak ada tiket (transaksi ini tanpa tiket masuk/wahana).</p><?php endif; ?>

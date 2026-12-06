@@ -1,11 +1,9 @@
 <?php
-// Daftar transaksi + cari kode / nama pelanggan.
 require_once __DIR__ . '/../config/fungsi.php';
 wajib_akses('transaksi');
 
 $cari = trim($_GET['cari'] ?? '');
 
-// v_transaksi sudah menghitung total_bayar per transaksi
 $s = $db->prepare("SELECT v.*, p.nama AS nama_pelanggan, r.id_reservasi
     FROM v_transaksi v
     JOIN pelanggan p ON p.id_pelanggan = v.id_pelanggan

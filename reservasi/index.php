@@ -1,5 +1,4 @@
 <?php
-// Daftar reservasi + cari kode/nama pelanggan + filter status.
 require_once __DIR__ . '/../config/fungsi.php';
 wajib_akses('reservasi');
 
@@ -11,7 +10,7 @@ $s = $db->prepare("SELECT r.*, p.nama AS nama_pelanggan, l.nama_layanan, r.tgl_c
     JOIN pelanggan p ON p.id_pelanggan = r.id_pelanggan
     JOIN layanan l ON l.id_layanan = r.id_layanan
     WHERE (:c = '' OR r.id_reservasi ILIKE :p OR p.nama ILIKE :p)
-      AND (:s = '' OR r.status_reservasi = :s)
+        AND (:s = '' OR r.status_reservasi = :s)
     ORDER BY r.tgl_check_in DESC, r.id_reservasi DESC LIMIT 100");
 $s->execute([':c' => $cari, ':p' => '%' . $cari . '%', ':s' => $status]);
 $daftar = $s->fetchAll();
@@ -45,7 +44,7 @@ require __DIR__ . '/../layout/header.php';
         <td><?= e(tanggal($r['tgl_check_in'])) ?></td>
         <td><?= e(tanggal($r['tgl_check_out'])) ?> <span class="redup kecil">(<?= e($r['malam']) ?> malam)</span></td>
         <td><?= e($r['jumlah_tamu']) ?></td>
-        <td><?= badge($r['status_reservasi']) ?></td>
+        <td><?= label_status($r['status_reservasi']) ?></td>
         <td class="aksi">
             <?php if (boleh_tulis('reservasi')): ?>
                 <a class="tombol biasa" href="/reservasi/edit.php?id=<?= e($r['id_reservasi']) ?>">Edit</a>
@@ -56,7 +55,7 @@ require __DIR__ . '/../layout/header.php';
                 </form>
                 <?php endif; ?>
             <?php endif; ?>
-            <?php if (user()['peran'] === 'Finance' && $r['status_reservasi'] === 'Dipesan'): ?>
+            <?php if (pengguna()['peran'] === 'Finance' && $r['status_reservasi'] === 'Dipesan'): ?>
                 <a class="tombol" href="/reservasi/bayar.php?id=<?= e($r['id_reservasi']) ?>">Bayar</a>
             <?php endif; ?>
         </td>

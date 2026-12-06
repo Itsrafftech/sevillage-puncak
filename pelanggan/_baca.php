@@ -1,6 +1,4 @@
 <?php
-// Membaca & memeriksa isian form pelanggan. Hasil: [$v, $galat].
-// Aturan mengikuti constraint tabel pelanggan supaya pesannya ramah.
 function baca_pelanggan() {
     $teks = fn($k) => trim($_POST[$k] ?? '') === '' ? null : trim($_POST[$k]);
     $v = [
@@ -14,5 +12,8 @@ function baca_pelanggan() {
     if (!$v['is_ots'] && $v['nama'] === null) $galat[] = 'Nama wajib diisi, kecuali pengunjung OTS.';
     if ($v['is_grup'] && $v['nama_rombongan'] === null) $galat[] = 'Nama rombongan wajib diisi untuk rombongan.';
     if ($v['is_tamu_penginapan'] && $v['no_telepon'] === null) $galat[] = 'No. telepon wajib diisi untuk tamu penginapan.';
+    if ($v['no_telepon'] !== null && !preg_match('/^[0-9+][0-9 -]{5,14}$/', $v['no_telepon'])) $galat[] = 'No. telepon hanya boleh angka (6-15 karakter).';
+    if (mb_strlen((string)$v['nama']) > 100 || mb_strlen((string)$v['nama_rombongan']) > 100) $galat[] = 'Nama dan nama rombongan maksimal 100 karakter.';
+    if (mb_strlen((string)$v['alamat']) > 150) $galat[] = 'Alamat maksimal 150 karakter.';
     return [$v, $galat];
 }

@@ -3,7 +3,7 @@
 Aplikasi web PHP native sederhana (tanpa framework, tanpa Composer, tanpa library JavaScript) untuk tugas kuliah Basis Data.
 Database: PostgreSQL (struktur di `db/01_struktur_dan_data.sql`, tidak diubah oleh aplikasi).
 
-## Masalah → halaman yang menjawab
+## Masalah dan halaman yang menjawab
 
 | Masalah | Halaman | Cara menjawab |
 |---|---|---|
@@ -26,7 +26,7 @@ Database: PostgreSQL (struktur di `db/01_struktur_dan_data.sql`, tidak diubah ol
 
 ```
 config/koneksi.php   koneksi PDO pgsql (env DB_URL)
-config/fungsi.php    fungsi kecil, akun demo, login cookie HMAC, CSRF, flash, ID baru, aturan tarif
+config/fungsi.php    fungsi kecil, akun demo, login cookie HMAC, CSRF, pesan sementara, ID baru, aturan tarif
 layout/              header (navbar sesuai peran) dan footer
 pelanggan/ reservasi/ transaksi/ tarif/ laporan/   satu folder per data, satu file per aksi
   (file berawalan _ hanya disertakan oleh file lain: _form.php, _baca.php, _cek.php)

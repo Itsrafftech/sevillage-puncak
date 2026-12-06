@@ -1,9 +1,7 @@
 <?php
-// Hapus transaksi: tiket -> detail -> transaksi dalam satu transaction.
-// Transaksi pelunasan reservasi tidak boleh dihapus.
 require_once __DIR__ . '/../config/fungsi.php';
 wajib_tulis('transaksi');
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') redirect('/transaksi/index.php');
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') alihkan('/transaksi/index.php');
 csrf_cek();
 
 $id = $_POST['id'] ?? '';
@@ -12,7 +10,7 @@ $s->execute([$id]);
 $res = $s->fetchColumn();
 
 if ($res) {
-    flash("Transaksi $id adalah pelunasan reservasi $res, tidak boleh dihapus.", 'error');
+    simpan_pesan("Transaksi $id adalah pelunasan reservasi $res, tidak boleh dihapus.", 'error');
 } else {
     try {
         $db->beginTransaction();
@@ -21,10 +19,10 @@ if ($res) {
         $d = $db->prepare('DELETE FROM transaksi WHERE id_transaksi = ?');
         $d->execute([$id]);
         $db->commit();
-        if ($d->rowCount()) flash("Transaksi $id dihapus."); else flash('Transaksi tidak ditemukan.', 'error');
+        if ($d->rowCount()) simpan_pesan("Transaksi $id dihapus."); else simpan_pesan('Transaksi tidak ditemukan.', 'error');
     } catch (PDOException $ex) {
         if ($db->inTransaction()) $db->rollBack();
-        flash(pesan_db($ex), 'error');
+        simpan_pesan(pesan_db($ex), 'error');
     }
 }
-redirect('/transaksi/index.php');
+alihkan('/transaksi/index.php');

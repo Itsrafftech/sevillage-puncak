@@ -1,6 +1,4 @@
 <?php
-// Transaksi tiket: pelanggan, tanggal kunjungan, metode, kanal, 3 baris layanan.
-// Harga diambil otomatis dari tarif yang berlaku pada tanggal kunjungan.
 require_once __DIR__ . '/../config/fungsi.php';
 wajib_tulis('transaksi');
 
@@ -12,7 +10,6 @@ $v = [
     'baris' => array_fill(0, BARIS, ['layanan' => '', 'jumlah' => '']),
 ];
 
-// Daftar layanan aktif + info tambahan (min_pax paket, status wahana)
 $layanan = $db->query("SELECT l.id_layanan, l.nama_layanan, l.jenis_layanan, p.min_pax, w.status_operasional
     FROM layanan l LEFT JOIN paket p ON p.id_layanan = l.id_layanan LEFT JOIN wahana w ON w.id_layanan = l.id_layanan
     WHERE l.status_aktif ORDER BY l.id_layanan")->fetchAll();
@@ -25,16 +22,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $v['tgl'] = $_POST['tgl'] ?? '';
     $v['metode_bayar'] = $_POST['metode_bayar'] ?? '';
     $v['kanal'] = $_POST['kanal'] ?? '';
-    $item = [];   // baris yang terisi
+    $item = [];
     for ($i = 0; $i < BARIS; $i++) {
         $l = $_POST['layanan'][$i] ?? '';
         $j = trim($_POST['jumlah'][$i] ?? '');
         $v['baris'][$i] = ['layanan' => $l, 'jumlah' => $j];
-        if ($l === '' && $j === '') continue;   // baris kosong diabaikan
+        if ($l === '' && $j === '') continue;
         $item[] = ['layanan' => $l, 'jumlah' => $j];
     }
 
-    // --- Validasi ---
     $s = $db->prepare('SELECT 1 FROM pelanggan WHERE id_pelanggan = ?');
     $s->execute([$v['id_pelanggan']]);
     if (!$s->fetchColumn()) $galat[] = 'Pelanggan belum dipilih.';
@@ -66,22 +62,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    // --- Simpan transaksi + detail + tiket dalam satu transaction ---
     if (!$galat) {
         try {
             $db->beginTransaction();
             $idt = id_baru('transaksi', 'id_transaksi', 'T', 3);
             $db->prepare('INSERT INTO transaksi (id_transaksi, id_pelanggan, id_karyawan, kanal_pemesanan, metode_bayar) VALUES (?, ?, ?, ?, ?)')
-               ->execute([$idt, $v['id_pelanggan'], user()['id'], $v['kanal'], $v['metode_bayar']]);
+                ->execute([$idt, $v['id_pelanggan'], pengguna()['id'], $v['kanal'], $v['metode_bayar']]);
 
             $insD = $db->prepare('INSERT INTO detail_transaksi (id_transaksi, no_urut, id_layanan, jumlah, harga_satuan) VALUES (?, ?, ?, ?, ?)');
             $insT = $db->prepare('INSERT INTO tiket (no_tiket, id_transaksi, no_urut, tgl_kunjungan) VALUES (?, ?, ?, ?)');
-            // nomor tiket terakhir dicari sekali, lalu dinaikkan di PHP
+
             $terakhir = (int)substr(id_baru('tiket', 'no_tiket', 'TK', 4), 3) - 1;
             foreach ($baris_ok as $n => $b) {
                 $no = $n + 1;
                 $insD->execute([$idt, $no, $b['l']['id_layanan'], $b['jumlah'], $b['harga']]);
-                // Satu tiket per orang, hanya untuk tiket masuk dan wahana
                 if (in_array($b['l']['jenis_layanan'], ['Tiket Masuk', 'Wahana'], true)) {
                     for ($k = 0; $k < $b['jumlah']; $k++) {
                         $terakhir++;
@@ -90,8 +84,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             }
             $db->commit();
-            flash("Transaksi $idt berhasil disimpan.");
-            redirect('/transaksi/detail.php?id=' . urlencode($idt));
+            simpan_pesan("Transaksi $idt berhasil disimpan.");
+            alihkan('/transaksi/detail.php?id=' . urlencode($idt));
         } catch (PDOException $ex) {
             if ($db->inTransaction()) $db->rollBack();
             $galat[] = pesan_db($ex);
@@ -100,7 +94,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $pelanggan = $db->query('SELECT id_pelanggan, nama, is_ots FROM pelanggan ORDER BY id_pelanggan DESC LIMIT 300')->fetchAll();
-// Pastikan pelanggan yang dipilih ikut tampil walau di luar 300 data terbaru
 $ids = array_column($pelanggan, 'id_pelanggan');
 if ($v['id_pelanggan'] && !in_array($v['id_pelanggan'], $ids, true)) {
     $s = $db->prepare('SELECT id_pelanggan, nama, is_ots FROM pelanggan WHERE id_pelanggan = ?');
@@ -126,7 +119,7 @@ require __DIR__ . '/../layout/header.php';
                             <?= e($p['id_pelanggan'] . ' - ' . ($p['nama'] ?? '(tanpa nama)') . ($p['is_ots'] ? ' [OTS]' : '')) ?></option>
                     <?php endforeach; ?>
                 </select>
-                <a class="kecil" href="/pelanggan/tambah.php?kembali=1&ots=1">+ Tambah pelanggan baru</a>
+                <a class="kecil" href="/pelanggan/tambah.php?kembali=transaksi&ots=1">+ Tambah pelanggan baru</a>
             </label>
             <label>Tanggal kunjungan <input type="date" name="tgl" value="<?= e($v['tgl']) ?>" required></label>
         </div>

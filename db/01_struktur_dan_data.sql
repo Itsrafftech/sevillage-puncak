@@ -185,7 +185,7 @@ CREATE TABLE reservasi_penginapan (
     no_unit           INTEGER     NOT NULL,
     id_karyawan       VARCHAR(10) NOT NULL
         REFERENCES karyawan (id_karyawan) ON DELETE NO ACTION,
-    id_transaksi      VARCHAR(10) UNIQUE                       -- relasi melunasi 1:1
+    id_transaksi      VARCHAR(10) UNIQUE
         REFERENCES transaksi (id_transaksi) ON DELETE SET NULL,
     tgl_pesan         DATE        NOT NULL DEFAULT CURRENT_DATE,
     tgl_check_in      DATE        NOT NULL,
@@ -196,7 +196,7 @@ CREATE TABLE reservasi_penginapan (
         CHECK (kanal_pemesanan IN ('Loket','WhatsApp','Tiket.com')),
     status_reservasi  VARCHAR(10) NOT NULL DEFAULT 'Dipesan'
         CHECK (status_reservasi IN ('Dipesan','Dibayar','Check-in','Selesai','Dibatalkan')),
-    FOREIGN KEY (id_layanan, no_unit)                          -- FK komposit
+    FOREIGN KEY (id_layanan, no_unit)
         REFERENCES unit_penginapan (id_layanan, no_unit) ON DELETE NO ACTION,
     CONSTRAINT chk_urutan_tanggal_inap CHECK (tgl_check_out > tgl_check_in),
     CONSTRAINT chk_pesan_sebelum_inap  CHECK (tgl_pesan <= tgl_check_in),
@@ -204,13 +204,6 @@ CREATE TABLE reservasi_penginapan (
         CHECK (status_reservasi IN ('Dipesan','Dibatalkan') OR id_transaksi IS NOT NULL)
 );
 
--- ---------------------------------------------------------------------
--- 2. TRIGGER untuk general constraint (melibatkan lebih dari satu baris
---    atau tabel sehingga tidak cukup dengan CHECK)
--- ---------------------------------------------------------------------
-
--- 2a. Reservasi: hanya untuk tamu penginapan, jumlah tamu <= kapasitas,
---     tidak bentrok dengan reservasi aktif lain, dan status berurutan.
 CREATE FUNCTION fn_cek_reservasi() RETURNS trigger AS $$
 DECLARE
     v_kapasitas INTEGER ;
@@ -308,8 +301,6 @@ CREATE TRIGGER trg_cek_kanal_detail
 BEFORE INSERT OR UPDATE ON detail_transaksi
 FOR EACH ROW EXECUTE FUNCTION fn_cek_kanal_detail();
 
--- 3. INDEX
-
 CREATE INDEX idx_karyawan_departemen   ON karyawan (id_departemen);
 CREATE INDEX idx_karyawan_jabatan      ON karyawan (id_jabatan);
 CREATE INDEX idx_karyawan_atasan       ON karyawan (id_atasan);
@@ -325,8 +316,6 @@ CREATE INDEX idx_reservasi_unit_tgl    ON reservasi_penginapan
                                           (id_layanan, no_unit, tgl_check_in, tgl_check_out);
 CREATE INDEX idx_reservasi_pelanggan   ON reservasi_penginapan (id_pelanggan);
 CREATE INDEX idx_penugasan_wahana_tgl  ON penugasan_wahana (id_layanan, tgl_tugas);
-
--- 4. VIEW
 
 CREATE VIEW v_detail_transaksi AS
 SELECT d.*, d.jumlah * d.harga_satuan AS subtotal
@@ -347,8 +336,6 @@ FROM reservasi_penginapan r;
 CREATE VIEW v_karyawan_umum AS
 SELECT id_karyawan, nama, id_departemen, id_jabatan, id_atasan, job_desk
 FROM karyawan;
-
--- 5. INSERT DATA CONTOH
 
 INSERT INTO departemen (id_departemen, nama_departemen) VALUES
     ('DEP-01', 'Direksi'),
@@ -1731,7 +1718,6 @@ INSERT INTO transaksi (id_transaksi, id_pelanggan, id_karyawan, waktu_transaksi,
     ('T-010', 'P-005', 'K-008', '2026-11-09 16:30', 'WhatsApp', 'Transfer'),
     ('T-011', 'P-006', 'K-007', '2026-11-11 09:40', 'Loket', 'Tunai');
 
--- untuk penginapan, jumlah = jumlah malam
 INSERT INTO detail_transaksi (id_transaksi, no_urut, id_layanan, jumlah, harga_satuan) VALUES
     ('T-001', 1, 'L-031', 1, 1399000),
     ('T-002', 1, 'L-001', 2, 30000),

@@ -1,7 +1,4 @@
 <?php
-// Fungsi bersama tambah.php dan edit.php: baca form, validasi, daftar pilihan.
-
-// Baca isian form. Unit dikirim sebagai "L-031|3" (id_layanan|no_unit).
 function baca_reservasi() {
     [$layanan, $no] = array_pad(explode('|', $_POST['unit'] ?? ''), 2, '');
     return [
@@ -14,7 +11,6 @@ function baca_reservasi() {
     ];
 }
 
-// Validasi aturan bisnis. $id_sendiri = id reservasi yang sedang diedit (diabaikan saat cek bentrok).
 function validasi_reservasi($v, $id_sendiri = '') {
     global $db;
     $galat = [];
@@ -26,14 +22,12 @@ function validasi_reservasi($v, $id_sendiri = '') {
     if ($v['tgl_check_in'] < date('Y-m-d')) $galat[] = 'Tanggal check-in tidak boleh sebelum hari ini.';
     if (!in_array($v['kanal_pemesanan'], ['Loket', 'WhatsApp', 'Tiket.com'], true)) $galat[] = 'Kanal pemesanan tidak valid.';
 
-    // Pelanggan harus tamu penginapan
     $s = $db->prepare('SELECT is_tamu_penginapan FROM pelanggan WHERE id_pelanggan = ?');
     $s->execute([$v['id_pelanggan']]);
     $tamu = $s->fetchColumn();
     if ($tamu === false) $galat[] = 'Pelanggan belum dipilih.';
     elseif (!$tamu) $galat[] = 'Pelanggan ini bukan tamu penginapan. Ubah datanya dulu di menu Pelanggan.';
 
-    // Unit: ada, tidak Perawatan, kapasitas cukup
     $s = $db->prepare('SELECT u.status_unit, t.kapasitas FROM unit_penginapan u
         JOIN tipe_penginapan t ON t.id_layanan = u.id_layanan WHERE u.id_layanan = ? AND u.no_unit = ?');
     $s->execute([$v['id_layanan'], $v['no_unit']]);
@@ -45,12 +39,11 @@ function validasi_reservasi($v, $id_sendiri = '') {
         if ($v['jumlah_tamu'] < 1) $galat[] = 'Jumlah tamu minimal 1.';
         elseif ($v['jumlah_tamu'] > $unit['kapasitas']) $galat[] = 'Jumlah tamu (' . $v['jumlah_tamu'] . ') melebihi kapasitas unit (' . $unit['kapasitas'] . ' orang).';
 
-        // Bentrok: tanggal check-out dianggap sudah bebas, jadi pakai < dan >
         if (!$galat) {
             $s = $db->prepare("SELECT id_reservasi FROM reservasi_penginapan
                 WHERE id_layanan = ? AND no_unit = ? AND id_reservasi <> ?
-                  AND status_reservasi IN ('Dipesan','Dibayar','Check-in')
-                  AND tgl_check_in < ? AND ? < tgl_check_out ORDER BY id_reservasi");
+                    AND status_reservasi IN ('Dipesan','Dibayar','Check-in')
+                    AND tgl_check_in < ? AND ? < tgl_check_out ORDER BY id_reservasi");
             $s->execute([$v['id_layanan'], $v['no_unit'], $id_sendiri, $v['tgl_check_out'], $v['tgl_check_in']]);
             $bentrok = $s->fetchAll(PDO::FETCH_COLUMN);
             if ($bentrok) $galat[] = 'Tanggal bentrok dengan reservasi ' . implode(', ', $bentrok) . ' pada unit yang sama.';
@@ -59,7 +52,6 @@ function validasi_reservasi($v, $id_sendiri = '') {
     return $galat;
 }
 
-// Daftar unit untuk dropdown
 function daftar_unit() {
     global $db;
     return $db->query("SELECT u.id_layanan, u.no_unit, u.status_unit, l.nama_layanan, t.kapasitas
@@ -71,7 +63,6 @@ function daftar_tamu() {
     return $db->query('SELECT id_pelanggan, nama, no_telepon FROM pelanggan WHERE is_tamu_penginapan ORDER BY nama')->fetchAll();
 }
 
-// Form isian (dipakai tambah & edit)
 function form_reservasi($v) {
     $unit_dipilih = $v['id_layanan'] . '|' . $v['no_unit'];
     ?>
@@ -86,6 +77,7 @@ function form_reservasi($v) {
                             <?= e($p['id_pelanggan'] . ' - ' . $p['nama'] . ' (' . $p['no_telepon'] . ')') ?></option>
                     <?php endforeach; ?>
                 </select>
+                <a class="kecil" href="/pelanggan/tambah.php?kembali=reservasi&tamu=1">+ Tambah pelanggan baru</a>
             </label>
             <label>Unit
                 <select name="unit" required>

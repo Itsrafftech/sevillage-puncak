@@ -1,11 +1,9 @@
 <?php
-// Daftar pelanggan + pencarian nama / no. telepon.
 require_once __DIR__ . '/../config/fungsi.php';
 wajib_akses('pelanggan');
 
 $cari = trim($_GET['cari'] ?? '');
 
-// Prepared statement; ILIKE untuk pencarian tanpa peduli huruf besar/kecil
 $s = $db->prepare("SELECT * FROM pelanggan
     WHERE (:c = '' OR nama ILIKE :p OR no_telepon ILIKE :p)
     ORDER BY id_pelanggan DESC LIMIT 50");

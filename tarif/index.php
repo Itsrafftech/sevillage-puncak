@@ -1,5 +1,4 @@
 <?php
-// Riwayat tarif per layanan (hanya baca).
 require_once __DIR__ . '/../config/fungsi.php';
 wajib_akses('tarif');
 
@@ -42,7 +41,7 @@ require __DIR__ . '/../layout/header.php';
         <td class="kanan"><?= e(rupiah($t['harga'])) ?></td>
         <td><?= e(tanggal($t['berlaku_mulai'])) ?></td>
         <td><?= $t['berlaku_sampai'] ? e(tanggal($t['berlaku_sampai'])) : 'sekarang' ?></td>
-        <td><?= $berlaku ? badge('Aktif') : '<span class="redup kecil">riwayat</span>' ?></td>
+        <td><?= $berlaku ? label_status('Aktif') : '<span class="redup kecil">riwayat</span>' ?></td>
     </tr>
     <?php endforeach; ?>
     <?php if (!$daftar): ?><tr><td colspan="6" class="redup">Tidak ada data.</td></tr><?php endif; ?>

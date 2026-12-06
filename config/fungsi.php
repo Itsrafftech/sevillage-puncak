@@ -1,25 +1,28 @@
 <?php
-// Fungsi-fungsi kecil yang dipakai di semua halaman.
-
 require_once __DIR__ . '/koneksi.php';
 
-// Buffer output supaya cookie/redirect tetap bisa dikirim di tengah halaman
 ob_start();
 date_default_timezone_set('Asia/Jakarta');
 
-// ---------- Akun demo (password: demo1234) ----------
-// Nama diambil dari tabel karyawan. Hash dibuat dengan password_hash().
+foreach ($_GET as $k => $v) {
+    if (is_array($v)) unset($_GET[$k]);
+}
+foreach ($_POST as $k => $v) {
+    if (!is_array($v)) continue;
+    if (in_array($k, ['layanan', 'jumlah'], true)) $_POST[$k] = array_filter($v, 'is_scalar');
+    else unset($_POST[$k]);
+}
+
 const HASH_DEMO = '$2y$10$.LBR5.6sOkCIxPgXS.LOqexaWhpiVVBeMbHCFi1A8yDu.uvDY7MEi';
-$AKUN = [
+$akun_demo = [
     'K-008' => ['peran' => 'Front Office', 'menu' => ['pelanggan', 'reservasi']],
     'K-007' => ['peran' => 'Ticketing',    'menu' => ['pelanggan', 'transaksi']],
     'K-009' => ['peran' => 'Finance',      'menu' => ['reservasi', 'transaksi', 'tarif', 'laporan']],
     'K-002' => ['peran' => 'Manajer',      'menu' => ['pelanggan', 'reservasi', 'transaksi', 'tarif', 'laporan']],
 ];
-// Peran yang boleh mengubah data per modul
-$TULIS = [
+$akses_tulis = [
     'pelanggan' => ['Front Office', 'Ticketing'],
-    'reservasi' => ['Front Office'],     // bayar.php khusus Finance (dicek di halamannya)
+    'reservasi' => ['Front Office'],
     'transaksi' => ['Ticketing'],
 ];
 
@@ -32,7 +35,6 @@ function tanggal($tgl) {
     return date('j', $t) . ' ' . $bulan[date('n', $t) - 1] . ' ' . date('Y', $t);
 }
 
-// ---------- Cookie bertanda tangan (pengganti session) ----------
 function kunci() { return getenv('APP_KEY') ?: 'kunci-lokal-ganti-di-produksi'; }
 function cookie_aman() {
     return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
@@ -56,51 +58,47 @@ function baca_cookie_ttd($nama) {
     return $isi === false ? null : $isi;
 }
 
-// ---------- Login ----------
-function login($id, $password) {
-    global $AKUN;
-    if (!isset($AKUN[$id]) || !password_verify($password, HASH_DEMO)) return false;
+function masuk($id, $password) {
+    global $akun_demo;
+    if (!isset($akun_demo[$id]) || !password_verify($password, HASH_DEMO)) return false;
     set_cookie_ttd('sesi', $id, 8 * 3600);
     return true;
 }
-function logout() { set_cookie_ttd('sesi', '', 0); unset($_COOKIE['sesi']); }
+function keluar() { set_cookie_ttd('sesi', '', 0); unset($_COOKIE['sesi']); }
 
-// Data user yang sedang login (null jika belum)
-function user() {
-    global $AKUN, $db;
-    static $user = false;
-    if ($user !== false) return $user;
+function pengguna() {
+    global $akun_demo, $db;
+    static $pengguna = false;
+    if ($pengguna !== false) return $pengguna;
     $id = baca_cookie_ttd('sesi');
-    if (!$id || !isset($AKUN[$id])) return $user = null;
+    if (!$id || !isset($akun_demo[$id])) return $pengguna = null;
     $s = $db->prepare('SELECT nama FROM karyawan WHERE id_karyawan = ?');
     $s->execute([$id]);
     $nama = $s->fetchColumn();
-    if ($nama === false) return $user = null;
-    return $user = ['id' => $id, 'nama' => $nama] + $AKUN[$id];
+    if ($nama === false) return $pengguna = null;
+    return $pengguna = ['id' => $id, 'nama' => $nama] + $akun_demo[$id];
 }
 
-// Wajib login + wajib punya akses ke modul; kalau tidak, kembali ke dashboard
 function wajib_login() {
-    if (!user()) { header('Location: /login.php'); exit; }
+    if (!pengguna()) { header('Location: /login.php'); exit; }
 }
-function boleh_menu($modul) { return in_array($modul, user()['menu'] ?? [], true); }
-function boleh_tulis($modul) { global $TULIS; return in_array(user()['peran'] ?? '', $TULIS[$modul] ?? [], true); }
+function boleh_menu($modul) { return in_array($modul, pengguna()['menu'] ?? [], true); }
+function boleh_tulis($modul) { global $akses_tulis; return in_array(pengguna()['peran'] ?? '', $akses_tulis[$modul] ?? [], true); }
 
 function wajib_akses($modul) {
     wajib_login();
-    if (!boleh_menu($modul)) { flash('Anda tidak punya akses ke halaman itu.', 'error'); redirect('/index.php'); }
+    if (!boleh_menu($modul)) { simpan_pesan('Anda tidak punya akses ke halaman itu.', 'error'); alihkan('/index.php'); }
 }
 function wajib_tulis($modul) {
     wajib_akses($modul);
-    if (!boleh_tulis($modul)) { flash('Peran Anda hanya boleh melihat data.', 'error'); redirect('/index.php'); }
+    if (!boleh_tulis($modul)) { simpan_pesan('Peran Anda hanya boleh melihat data.', 'error'); alihkan('/index.php'); }
 }
 function wajib_peran($peran) {
     wajib_login();
-    if (user()['peran'] !== $peran) { flash('Aksi ini khusus peran ' . $peran . '.', 'error'); redirect('/index.php'); }
+    if (pengguna()['peran'] !== $peran) { simpan_pesan('Aksi ini khusus peran ' . $peran . '.', 'error'); alihkan('/index.php'); }
 }
-function redirect($url) { header('Location: ' . $url); exit; }
+function alihkan($url) { header('Location: ' . $url); exit; }
 
-// ---------- CSRF (token ikut cookie, tanpa session) ----------
 function csrf_token() {
     $t = baca_cookie_ttd('csrf');
     if (!$t) { $t = bin2hex(random_bytes(16)); set_cookie_ttd('csrf', $t, 8 * 3600); }
@@ -110,16 +108,15 @@ function csrf_field() { return '<input type="hidden" name="csrf" value="' . e(cs
 function csrf_cek() {
     $t = baca_cookie_ttd('csrf');
     if (!$t || !hash_equals($t, $_POST['csrf'] ?? '')) {
-        flash('Sesi form tidak valid, silakan coba lagi.', 'error');
-        redirect('/index.php');
+        simpan_pesan('Sesi form tidak valid, silakan coba lagi.', 'error');
+        alihkan('/index.php');
     }
 }
 
-// ---------- Pesan flash lewat cookie singkat ----------
-function flash($pesan, $jenis = 'ok') {
+function simpan_pesan($pesan, $jenis = 'ok') {
     set_cookie_ttd('flash', $jenis . '|' . $pesan, 60);
 }
-function ambil_flash() {
+function ambil_pesan() {
     $f = baca_cookie_ttd('flash');
     if ($f === null) return null;
     set_cookie_ttd('flash', '', 0); unset($_COOKIE['flash']);
@@ -127,20 +124,16 @@ function ambil_flash() {
     return ['jenis' => $jenis, 'pesan' => $pesan];
 }
 
-// ---------- ID baru mengikuti format data (P-001, T-001, R-001, TK-0001) ----------
 function id_baru($tabel, $kolom, $prefix, $lebar) {
     global $db;
-    // $tabel dan $kolom hanya dari kode kita sendiri, bukan input pengguna
     $s = $db->prepare("SELECT COALESCE(MAX(CAST(SUBSTRING($kolom FROM '[0-9]+$') AS INTEGER)), 0) FROM $tabel WHERE $kolom LIKE ?");
     $s->execute([$prefix . '-%']);
     return $prefix . '-' . str_pad((string)($s->fetchColumn() + 1), $lebar, '0', STR_PAD_LEFT);
 }
 
-// ---------- Aturan tarif ----------
 function jenis_hari($tgl) {
     return in_array(date('N', strtotime($tgl)), [6, 7]) ? 'Weekend' : 'Weekday';
 }
-// Harga layanan pada tanggal tertentu; null jika tarif tidak ada
 function cari_harga($id_layanan, $tgl) {
     global $db;
     $s = $db->prepare('SELECT harga FROM tarif WHERE id_layanan = ? AND jenis_hari = ?
@@ -150,7 +143,6 @@ function cari_harga($id_layanan, $tgl) {
     return $h === false ? null : (int)$h;
 }
 
-// Pesan ramah dari error database (trigger/constraint)
 function pesan_db(PDOException $ex) {
     $m = $ex->errorInfo[2] ?? $ex->getMessage();
     if (preg_match('/ERROR:\s*(.+?)(\n|CONTEXT|$)/s', $m, $x)) $m = trim($x[1]);
@@ -162,8 +154,7 @@ function tanggal_valid($t) {
     return $d && $d->format('Y-m-d') === $t;
 }
 
-// Badge status berwarna pudar
-function badge($status) {
+function label_status($status) {
     $kelas = strtolower(str_replace(' ', '-', $status));
     return '<span class="badge b-' . e($kelas) . '">' . e($status) . '</span>';
 }

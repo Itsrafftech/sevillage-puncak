@@ -1,9 +1,7 @@
 <?php
-// Dashboard: angka ringkas sesuai peran + tautan menu.
 require_once __DIR__ . '/config/fungsi.php';
 wajib_login();
 
-// Fungsi kecil: ambil satu angka dari query
 function angka($sql) { global $db; return $db->query($sql)->fetchColumn(); }
 
 $kartu = [];
@@ -28,8 +26,8 @@ $judul = 'Dashboard';
 $aktif = 'dashboard';
 require __DIR__ . '/layout/header.php';
 ?>
-<h1>Halo, <?= e(user()['nama']) ?></h1>
-<p class="redup">Anda masuk sebagai <?= e(user()['peran']) ?>.</p>
+<h1>Halo, <?= e(pengguna()['nama']) ?></h1>
+<p class="redup">Anda masuk sebagai <?= e(pengguna()['peran']) ?>.</p>
 
 <div class="grid-kartu">
     <?php foreach ($kartu as $k): ?>

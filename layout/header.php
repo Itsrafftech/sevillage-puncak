@@ -1,6 +1,5 @@
 <?php
-// Header + navbar. Variabel yang dipakai: $judul (judul halaman), $aktif (nama menu aktif).
-$u = user();
+$u = pengguna();
 $aktif = $aktif ?? '';
 $menu_semua = [
     'pelanggan' => ['Pelanggan', '/pelanggan/index.php'],
@@ -9,8 +8,8 @@ $menu_semua = [
     'tarif'     => ['Tarif', '/tarif/index.php'],
     'laporan'   => ['Laporan', '/laporan/index.php'],
 ];
-$pesan = ambil_flash();
-csrf_token(); // pastikan cookie CSRF sudah ada sebelum form tampil
+$pesan = ambil_pesan();
+csrf_token();
 ?><!DOCTYPE html>
 <html lang="id">
 <head>
@@ -31,7 +30,7 @@ csrf_token(); // pastikan cookie CSRF sudah ada sebelum form tampil
             <a href="<?= $m[1] ?>" class="<?= $aktif === $kode ? 'aktif' : '' ?>"><?= $m[0] ?></a>
         <?php endforeach; ?>
     </div>
-    <div class="akun"><?= e($u['nama']) ?> (<?= e($u['peran']) ?>) · <a href="/logout.php">Keluar</a></div>
+    <div class="akun"><?= e($u['nama']) ?> (<?= e($u['peran']) ?>) - <a href="/logout.php">Keluar</a></div>
     <?php endif; ?>
 </nav>
 <main class="isi">

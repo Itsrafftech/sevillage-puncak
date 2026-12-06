@@ -1,5 +1,4 @@
 <?php
-// Pembayaran reservasi oleh Finance: buat transaksi pelunasan + detail, status jadi Dibayar.
 require_once __DIR__ . '/../config/fungsi.php';
 wajib_peran('Finance');
 
@@ -9,12 +8,11 @@ $s = $db->prepare("SELECT r.*, p.nama AS nama_pelanggan, l.nama_layanan FROM res
     WHERE r.id_reservasi = ?");
 $s->execute([$id]);
 $r = $s->fetch();
-if (!$r) { flash('Reservasi tidak ditemukan.', 'error'); redirect('/reservasi/index.php'); }
-if ($r['status_reservasi'] !== 'Dipesan') { flash('Hanya reservasi berstatus Dipesan yang bisa dibayar.', 'error'); redirect('/reservasi/index.php'); }
+if (!$r) { simpan_pesan('Reservasi tidak ditemukan.', 'error'); alihkan('/reservasi/index.php'); }
+if ($r['status_reservasi'] !== 'Dipesan') { simpan_pesan('Hanya reservasi berstatus Dipesan yang bisa dibayar.', 'error'); alihkan('/reservasi/index.php'); }
 
-// Hitung tarif tiap malam sesuai jenis hari; kelompokkan per harga menjadi baris detail
-$malam = [];      // [harga => jumlah malam]
-$rincian = [];    // untuk ditampilkan
+$malam = [];
+$rincian = [];
 $total = 0;
 $tarif_ada = true;
 for ($t = strtotime($r['tgl_check_in']); $t < strtotime($r['tgl_check_out']); $t = strtotime('+1 day', $t)) {
@@ -36,18 +34,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $tarif_ada) {
         $galat[] = 'Pilih metode bayar.';
     } else {
         try {
-            $db->beginTransaction();   // transaksi, detail, dan status reservasi harus berhasil bersamaan
+            $db->beginTransaction();
             $idt = id_baru('transaksi', 'id_transaksi', 'T', 3);
             $db->prepare('INSERT INTO transaksi (id_transaksi, id_pelanggan, id_karyawan, kanal_pemesanan, metode_bayar) VALUES (?, ?, ?, ?, ?)')
-               ->execute([$idt, $r['id_pelanggan'], user()['id'], $r['kanal_pemesanan'], $metode]);
+                ->execute([$idt, $r['id_pelanggan'], pengguna()['id'], $r['kanal_pemesanan'], $metode]);
             $no = 1;
             $ins = $db->prepare('INSERT INTO detail_transaksi (id_transaksi, no_urut, id_layanan, jumlah, harga_satuan) VALUES (?, ?, ?, ?, ?)');
             foreach ($malam as $harga => $jml) $ins->execute([$idt, $no++, $r['id_layanan'], $jml, $harga]);
             $db->prepare("UPDATE reservasi_penginapan SET id_transaksi = ?, status_reservasi = 'Dibayar' WHERE id_reservasi = ? AND status_reservasi = 'Dipesan'")
-               ->execute([$idt, $id]);
+                ->execute([$idt, $id]);
             $db->commit();
-            flash("Reservasi $id lunas lewat transaksi $idt (" . rupiah($total) . ").");
-            redirect('/reservasi/index.php');
+            simpan_pesan("Reservasi $id lunas lewat transaksi $idt (" . rupiah($total) . ").");
+            alihkan('/reservasi/index.php');
         } catch (PDOException $ex) {
             if ($db->inTransaction()) $db->rollBack();
             $galat[] = pesan_db($ex);
@@ -62,8 +60,8 @@ require __DIR__ . '/../layout/header.php';
 <h1>Bayar Reservasi <?= e($id) ?></h1>
 <div class="kotak">
     <?php foreach ($galat as $g): ?><div class="pesan pesan-error"><?= e($g) ?></div><?php endforeach; ?>
-    <p><?= e($r['nama_pelanggan']) ?> · <?= e($r['nama_layanan'] . ' #' . $r['no_unit']) ?><br>
-       <span class="redup"><?= e(tanggal($r['tgl_check_in'])) ?> s/d <?= e(tanggal($r['tgl_check_out'])) ?> · kanal <?= e($r['kanal_pemesanan']) ?></span></p>
+    <p><?= e($r['nama_pelanggan']) ?> - <?= e($r['nama_layanan'] . ' #' . $r['no_unit']) ?><br>
+        <span class="redup"><?= e(tanggal($r['tgl_check_in'])) ?> s/d <?= e(tanggal($r['tgl_check_out'])) ?> - kanal <?= e($r['kanal_pemesanan']) ?></span></p>
     <?php if ($tarif_ada): ?>
     <div class="tabel-wrap"><table>
         <tr><th>Malam</th><th>Jenis hari</th><th class="kanan">Tarif</th></tr>

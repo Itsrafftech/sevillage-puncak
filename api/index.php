@@ -1,5 +1,4 @@
 <?php
-// Router sederhana untuk Vercel / php -S: cocokkan path dengan daftar halaman yang diizinkan.
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $path = '/' . trim(rawurldecode($path), '/');
 if ($path === '/' || $path === '/api/index.php') $path = '/index.php';
@@ -12,7 +11,6 @@ $halaman = [
     '/tarif/index.php', '/laporan/index.php',
 ];
 
-// Saat dijalankan dengan `php -S localhost:8000 api/index.php`, file statis (css) dilayani di sini
 if (str_starts_with($path, '/assets/')) {
     $file = realpath(__DIR__ . '/..' . $path);
     if ($file && str_starts_with($file, realpath(__DIR__ . '/../assets')) && is_file($file)) {

@@ -57,27 +57,40 @@ $judul = 'Bayar Reservasi';
 $aktif = 'reservasi';
 require __DIR__ . '/../layout/header.php';
 ?>
-<h1>Bayar Reservasi <?= e($id) ?></h1>
-<div class="kotak">
+<p class="jejak"><a href="/reservasi/index.php">Reservasi</a> / Bayar</p>
+<div class="kepala"><h1>Bayar Reservasi <?= e($id) ?></h1></div>
+<div class="lebar-form">
     <?php foreach ($galat as $g): ?><div class="pesan pesan-error"><?= e($g) ?></div><?php endforeach; ?>
-    <p><?= e($r['nama_pelanggan']) ?> - <?= e($r['nama_layanan'] . ' #' . $r['no_unit']) ?><br>
-        <span class="redup"><?= e(tanggal($r['tgl_check_in'])) ?> s/d <?= e(tanggal($r['tgl_check_out'])) ?> - kanal <?= e($r['kanal_pemesanan']) ?></span></p>
+    <div class="kartu">
+        <div class="kartu-judul">
+            <h2><?= e($r['nama_pelanggan']) ?> - <?= e($r['nama_layanan'] . ' #' . $r['no_unit']) ?></h2>
+            <p class="redup kecil"><?= e(tanggal($r['tgl_check_in'])) ?> s/d <?= e(tanggal($r['tgl_check_out'])) ?> - kanal <?= e($r['kanal_pemesanan']) ?></p>
+        </div>
+        <?php if ($tarif_ada): ?>
+        <div class="tabel-geser">
+        <table class="tabel">
+            <thead><tr><th>Malam</th><th>Jenis hari</th><th class="kanan">Tarif</th></tr></thead>
+            <tbody>
+            <?php foreach ($rincian as $x): ?>
+                <tr><td><?= e(tanggal($x[0])) ?></td><td><?= e($x[1]) ?></td><td class="kanan"><?= e(rupiah($x[2])) ?></td></tr>
+            <?php endforeach; ?>
+            </tbody>
+            <tfoot><tr><th colspan="2">Total</th><th class="kanan"><?= e(rupiah($total)) ?></th></tr></tfoot>
+        </table>
+        </div>
+        <?php endif; ?>
+    </div>
     <?php if ($tarif_ada): ?>
-    <div class="tabel-wrap"><table>
-        <tr><th>Malam</th><th>Jenis hari</th><th class="kanan">Tarif</th></tr>
-        <?php foreach ($rincian as $x): ?>
-            <tr><td><?= e(tanggal($x[0])) ?></td><td><?= e($x[1]) ?></td><td class="kanan"><?= e(rupiah($x[2])) ?></td></tr>
-        <?php endforeach; ?>
-        <tr><th colspan="2">Total</th><th class="kanan"><?= e(rupiah($total)) ?></th></tr>
-    </table></div>
-    <form method="post" style="margin-top:14px">
+    <form class="kartu kartu-isi" method="post">
         <?= csrf_field() ?><input type="hidden" name="id" value="<?= e($id) ?>">
-        <label>Metode bayar
+        <label>Metode bayar <span class="wajib">*</span>
             <select name="metode_bayar"><?php foreach (['Tunai', 'Transfer', 'Debit'] as $m): ?><option><?= e($m) ?></option><?php endforeach; ?></select>
         </label>
-        <button type="submit">Bayar sekarang</button>
-        <a class="tombol biasa" href="/reservasi/index.php">Batal</a>
+        <div class="aksi-form">
+            <button class="tombol tombol-utama" type="submit">Bayar sekarang</button>
+            <a class="tombol tombol-garis" href="/reservasi/index.php">Batal</a>
+        </div>
     </form>
-    <?php else: ?><a class="tombol biasa" href="/reservasi/index.php">Kembali</a><?php endif; ?>
+    <?php else: ?><a class="tombol tombol-garis" href="/reservasi/index.php">Kembali</a><?php endif; ?>
 </div>
 <?php require __DIR__ . '/../layout/footer.php'; ?>

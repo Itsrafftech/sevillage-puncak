@@ -1,4 +1,11 @@
 </main>
-<footer class="kaki">Sistem Basis Data Taman Wisata Alam Sevillage Puncak</footer>
+<?php if ($u): ?>
+</div>
+<script>
+document.querySelector('.tombol-menu').addEventListener('click', function () {
+    this.setAttribute('aria-expanded', document.body.classList.toggle('menu-terbuka'));
+});
+</script>
+<?php endif; ?>
 </body>
 </html>

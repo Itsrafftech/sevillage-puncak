@@ -33,8 +33,9 @@ $judul = 'Edit Pelanggan';
 $aktif = 'pelanggan';
 require __DIR__ . '/../layout/header.php';
 ?>
-<h1>Edit Pelanggan <?= e($id) ?></h1>
-<div class="kotak">
+<p class="jejak"><a href="/pelanggan/index.php">Pelanggan</a> / Ubah</p>
+<div class="kepala"><h1>Edit Pelanggan <?= e($id) ?></h1></div>
+<div class="kartu kartu-isi lebar-form">
     <?php foreach ($galat as $g): ?><div class="pesan pesan-error"><?= e($g) ?></div><?php endforeach; ?>
     <?php require __DIR__ . '/_form.php'; ?>
 </div>

@@ -23,6 +23,7 @@ try {
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         PDO::ATTR_EMULATE_PREPARES   => false,
     ]);
+    $db->exec("SET TIME ZONE 'Asia/Jakarta'");
 } catch (PDOException $ex) {
     http_response_code(500);
     exit('Tidak bisa terhubung ke database. Periksa DB_URL.');

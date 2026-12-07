@@ -68,24 +68,30 @@ $judul = 'Edit Reservasi';
 $aktif = 'reservasi';
 require __DIR__ . '/../layout/header.php';
 ?>
-<h1>Edit Reservasi <?= e($id) ?> <?= label_status($status_lama) ?></h1>
-<div class="kotak">
-    <?php foreach ($galat as $g): ?><div class="pesan pesan-error"><?= e($g) ?></div><?php endforeach; ?>
-    <?php if ($bisa_ubah_data): form_reservasi($v); else: ?>
-        <p class="redup">Data reservasi hanya bisa diubah saat status Dipesan.
-        <?= $status_lama === 'Dipesan' ? '' : 'Anda masih bisa mengubah status.' ?></p>
-        <form method="post"><?= csrf_field() ?>
-    <?php endif; ?>
-        <?php if ($pilihan_status): ?>
-        <label>Ubah status
-            <select name="status">
-                <option value="<?= e($status_lama) ?>"><?= e($status_lama) ?> (tetap)</option>
-                <?php foreach ($pilihan_status as $st): ?><option><?= e($st) ?></option><?php endforeach; ?>
-            </select>
-        </label>
+<p class="jejak"><a href="/reservasi/index.php">Reservasi</a> / Ubah</p>
+<div class="kepala"><h1>Edit Reservasi <?= e($id) ?> <?= label_status($status_lama) ?></h1></div>
+<div class="form-samping">
+    <div class="kartu kartu-isi">
+        <?php foreach ($galat as $g): ?><div class="pesan pesan-error"><?= e($g) ?></div><?php endforeach; ?>
+        <?php if ($bisa_ubah_data): form_reservasi($v); else: ?>
+            <p class="redup">Data reservasi hanya bisa diubah saat status Dipesan.
+            <?= $pilihan_status ? 'Anda masih bisa mengubah status.' : 'Reservasi ini sudah ditutup.' ?></p>
+            <form method="post"><?= csrf_field() ?>
         <?php endif; ?>
-        <?php if ($bisa_ubah_data || $pilihan_status): ?><button type="submit">Simpan</button><?php endif; ?>
-        <a class="tombol biasa" href="/reservasi/index.php">Kembali</a>
-    </form>
+            <?php if ($pilihan_status): ?>
+            <label>Ubah status
+                <select name="status">
+                    <option value="<?= e($status_lama) ?>"><?= e($status_lama) ?> (tetap)</option>
+                    <?php foreach ($pilihan_status as $st): ?><option><?= e($st) ?></option><?php endforeach; ?>
+                </select>
+            </label>
+            <?php endif; ?>
+            <div class="aksi-form">
+                <?php if ($bisa_ubah_data || $pilihan_status): ?><button class="tombol tombol-utama" type="submit">Simpan</button><?php endif; ?>
+                <a class="tombol tombol-garis" href="/reservasi/index.php">Kembali</a>
+            </div>
+        </form>
+    </div>
+    <?php kartu_aturan(); ?>
 </div>
 <?php require __DIR__ . '/../layout/footer.php'; ?>

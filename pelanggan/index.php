@@ -14,16 +14,25 @@ $judul = 'Pelanggan';
 $aktif = 'pelanggan';
 require __DIR__ . '/../layout/header.php';
 ?>
-<h1>Pelanggan</h1>
+<div class="kepala">
+    <div>
+        <h1>Pelanggan</h1>
+        <p class="redup">Data pengunjung OTS, tamu penginapan, dan rombongan.</p>
+    </div>
+    <?php if (boleh_tulis('pelanggan')): ?><a class="tombol tombol-utama" href="/pelanggan/tambah.php">+ Tambah pelanggan</a><?php endif; ?>
+</div>
 <form class="filter" method="get">
-    <label>Cari nama / no. telepon <input type="text" name="cari" value="<?= e($cari) ?>"></label>
-    <button type="submit">Cari</button>
-    <?php if (boleh_tulis('pelanggan')): ?><a class="tombol biasa" href="/pelanggan/tambah.php">+ Tambah pelanggan</a><?php endif; ?>
+    <label class="cari">
+        <span class="tersembunyi">Cari nama atau no. telepon</span>
+        <?= ikon('cari') ?>
+        <input type="text" name="cari" value="<?= e($cari) ?>" placeholder="Cari nama atau no. telepon">
+    </label>
+    <button class="tombol tombol-garis" type="submit">Cari</button>
 </form>
-<p class="redup kecil">Menampilkan maksimal 50 data terbaru.</p>
-<div class="kotak tabel-wrap">
-<table>
-    <tr><th>ID</th><th>Nama</th><th>No. telepon</th><th>Jenis</th><th>Rombongan</th><th></th></tr>
+<div class="kartu tabel-geser">
+<table class="tabel">
+    <thead><tr><th>ID</th><th>Nama</th><th>No. telepon</th><th>Jenis</th><th>Rombongan</th><th></th></tr></thead>
+    <tbody>
     <?php foreach ($daftar as $p):
         $jenis = [];
         if ($p['is_ots']) $jenis[] = 'OTS';
@@ -38,16 +47,18 @@ require __DIR__ . '/../layout/header.php';
         <td><?= e($p['nama_rombongan'] ?? '-') ?></td>
         <td class="aksi">
             <?php if (boleh_tulis('pelanggan')): ?>
-                <a class="tombol biasa" href="/pelanggan/edit.php?id=<?= e($p['id_pelanggan']) ?>">Edit</a>
+                <a href="/pelanggan/edit.php?id=<?= e($p['id_pelanggan']) ?>">Edit</a>
                 <form method="post" action="/pelanggan/hapus.php" onsubmit="return confirm('Hapus pelanggan ini?')">
                     <?= csrf_field() ?><input type="hidden" name="id" value="<?= e($p['id_pelanggan']) ?>">
-                    <button class="bahaya" type="submit">Hapus</button>
+                    <button class="tombol tombol-bahaya" type="submit">Hapus</button>
                 </form>
             <?php endif; ?>
         </td>
     </tr>
     <?php endforeach; ?>
     <?php if (!$daftar): ?><tr><td colspan="6" class="redup">Tidak ada data.</td></tr><?php endif; ?>
+    </tbody>
 </table>
 </div>
+<p class="jumlah">Menampilkan <?= count($daftar) ?> pelanggan, maksimal 50 data terbaru.</p>
 <?php require __DIR__ . '/../layout/footer.php'; ?>

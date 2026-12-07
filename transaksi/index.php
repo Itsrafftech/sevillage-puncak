@@ -17,15 +17,25 @@ $judul = 'Transaksi';
 $aktif = 'transaksi';
 require __DIR__ . '/../layout/header.php';
 ?>
-<h1>Transaksi</h1>
+<div class="kepala">
+    <div>
+        <h1>Transaksi</h1>
+        <p class="redup">Penjualan tiket, paket, dan pelunasan reservasi.</p>
+    </div>
+    <?php if (boleh_tulis('transaksi')): ?><a class="tombol tombol-utama" href="/transaksi/tambah.php">+ Transaksi tiket</a><?php endif; ?>
+</div>
 <form class="filter" method="get">
-    <label>Cari kode / nama pelanggan <input type="text" name="cari" value="<?= e($cari) ?>"></label>
-    <button type="submit">Cari</button>
-    <?php if (boleh_tulis('transaksi')): ?><a class="tombol biasa" href="/transaksi/tambah.php">+ Transaksi tiket</a><?php endif; ?>
+    <label class="cari">
+        <span class="tersembunyi">Cari kode atau nama pelanggan</span>
+        <?= ikon('cari') ?>
+        <input type="text" name="cari" value="<?= e($cari) ?>" placeholder="Cari kode atau nama pelanggan">
+    </label>
+    <button class="tombol tombol-garis" type="submit">Cari</button>
 </form>
-<div class="kotak tabel-wrap">
-<table>
-    <tr><th>Kode</th><th>Waktu</th><th>Pelanggan</th><th>Kanal</th><th>Metode</th><th class="kanan">Total</th><th></th></tr>
+<div class="kartu tabel-geser">
+<table class="tabel">
+    <thead><tr><th>Kode</th><th>Waktu</th><th>Pelanggan</th><th>Kanal</th><th>Metode</th><th class="kanan">Total</th><th></th></tr></thead>
+    <tbody>
     <?php foreach ($daftar as $t): ?>
     <tr>
         <td><?= e($t['id_transaksi']) ?></td>
@@ -36,17 +46,19 @@ require __DIR__ . '/../layout/header.php';
         <td class="kanan"><?= e(rupiah($t['total_bayar'])) ?></td>
         <td class="aksi">
             <?php if ($t['id_reservasi']): ?><span class="redup kecil">Pelunasan <?= e($t['id_reservasi']) ?></span><?php endif; ?>
-            <a class="tombol biasa" href="/transaksi/detail.php?id=<?= e($t['id_transaksi']) ?>">Detail</a>
+            <a href="/transaksi/detail.php?id=<?= e($t['id_transaksi']) ?>">Detail</a>
             <?php if (boleh_tulis('transaksi') && !$t['id_reservasi']): ?>
             <form method="post" action="/transaksi/hapus.php" onsubmit="return confirm('Hapus transaksi ini beserta tiketnya?')">
                 <?= csrf_field() ?><input type="hidden" name="id" value="<?= e($t['id_transaksi']) ?>">
-                <button class="bahaya" type="submit">Hapus</button>
+                <button class="tombol tombol-bahaya" type="submit">Hapus</button>
             </form>
             <?php endif; ?>
         </td>
     </tr>
     <?php endforeach; ?>
     <?php if (!$daftar): ?><tr><td colspan="7" class="redup">Tidak ada data.</td></tr><?php endif; ?>
+    </tbody>
 </table>
 </div>
+<p class="jumlah">Menampilkan <?= count($daftar) ?> transaksi</p>
 <?php require __DIR__ . '/../layout/footer.php'; ?>

@@ -68,41 +68,58 @@ function form_reservasi($v) {
     ?>
     <form method="post">
         <?= csrf_field() ?>
+        <div class="kolom">
+            <div class="label-sejajar">
+                <label for="id_pelanggan">Pelanggan (tamu penginapan) <span class="wajib">*</span></label>
+                <a href="/pelanggan/tambah.php?kembali=reservasi&tamu=1">+ Pelanggan baru</a>
+            </div>
+            <select name="id_pelanggan" id="id_pelanggan" required>
+                <option value="">- pilih -</option>
+                <?php foreach (daftar_tamu() as $p): ?>
+                    <option value="<?= e($p['id_pelanggan']) ?>" <?= $p['id_pelanggan'] === $v['id_pelanggan'] ? 'selected' : '' ?>>
+                        <?= e($p['id_pelanggan'] . ' - ' . $p['nama'] . ' (' . $p['no_telepon'] . ')') ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <label>Unit <span class="wajib">*</span>
+            <select name="unit" required>
+                <option value="">- pilih -</option>
+                <?php foreach (daftar_unit() as $u): $nilai = $u['id_layanan'] . '|' . $u['no_unit']; ?>
+                    <option value="<?= e($nilai) ?>" <?= $nilai === $unit_dipilih ? 'selected' : '' ?>>
+                        <?= e($u['nama_layanan'] . ' no. ' . $u['no_unit'] . ' (kapasitas ' . $u['kapasitas'] . ', ' . $u['status_unit'] . ')') ?></option>
+                <?php endforeach; ?>
+            </select>
+        </label>
         <div class="baris">
-            <label>Pelanggan (tamu penginapan)
-                <select name="id_pelanggan" required>
-                    <option value="">- pilih -</option>
-                    <?php foreach (daftar_tamu() as $p): ?>
-                        <option value="<?= e($p['id_pelanggan']) ?>" <?= $p['id_pelanggan'] === $v['id_pelanggan'] ? 'selected' : '' ?>>
-                            <?= e($p['id_pelanggan'] . ' - ' . $p['nama'] . ' (' . $p['no_telepon'] . ')') ?></option>
-                    <?php endforeach; ?>
-                </select>
-                <a class="kecil" href="/pelanggan/tambah.php?kembali=reservasi&tamu=1">+ Tambah pelanggan baru</a>
-            </label>
-            <label>Unit
-                <select name="unit" required>
-                    <option value="">- pilih -</option>
-                    <?php foreach (daftar_unit() as $u): $nilai = $u['id_layanan'] . '|' . $u['no_unit']; ?>
-                        <option value="<?= e($nilai) ?>" <?= $nilai === $unit_dipilih ? 'selected' : '' ?>>
-                            <?= e($u['nama_layanan'] . ' no. ' . $u['no_unit'] . ' (kapasitas ' . $u['kapasitas'] . ', ' . $u['status_unit'] . ')') ?></option>
-                    <?php endforeach; ?>
-                </select>
-            </label>
+            <label>Check-in <span class="wajib">*</span> <input type="date" name="tgl_check_in" value="<?= e($v['tgl_check_in']) ?>" required></label>
+            <label>Check-out <span class="wajib">*</span> <input type="date" name="tgl_check_out" value="<?= e($v['tgl_check_out']) ?>" required></label>
         </div>
         <div class="baris">
-            <label>Check-in <input type="date" name="tgl_check_in" value="<?= e($v['tgl_check_in']) ?>" required></label>
-            <label>Check-out <input type="date" name="tgl_check_out" value="<?= e($v['tgl_check_out']) ?>" required></label>
-            <label>Jumlah tamu <input type="number" name="jumlah_tamu" min="1" value="<?= e($v['jumlah_tamu']) ?>" required></label>
-        </div>
-        <div class="baris">
-            <label>Kanal pemesanan
+            <label>Jumlah tamu <span class="wajib">*</span> <input type="number" name="jumlah_tamu" min="1" value="<?= e($v['jumlah_tamu']) ?>" required></label>
+            <label>Kanal pemesanan <span class="wajib">*</span>
                 <select name="kanal_pemesanan">
                     <?php foreach (['Loket', 'WhatsApp', 'Tiket.com'] as $k): ?>
                         <option <?= $k === $v['kanal_pemesanan'] ? 'selected' : '' ?>><?= e($k) ?></option>
                     <?php endforeach; ?>
                 </select>
             </label>
-            <label>Jenis kendaraan (opsional) <input type="text" name="jenis_kendaraan" maxlength="20" value="<?= e($v['jenis_kendaraan']) ?>"></label>
         </div>
+        <label>Jenis kendaraan (opsional) <input type="text" name="jenis_kendaraan" maxlength="20" value="<?= e($v['jenis_kendaraan']) ?>"></label>
         <?php
+}
+
+function kartu_aturan() {
+    ?>
+    <aside class="kartu aturan">
+        <img src="/assets/img/sevillage-glamping.jpg" alt="Deretan unit glamping Sevillage" width="750" height="470" loading="lazy">
+        <div class="kartu-isi">
+            <h2>Aturan reservasi</h2>
+            <ul>
+                <li>Tarif Weekend berlaku Sabtu dan Minggu.</li>
+                <li>Tanggal yang bentrok otomatis ditolak.</li>
+                <li>Pembayaran dicatat oleh bagian Finance.</li>
+            </ul>
+        </div>
+    </aside>
+    <?php
 }

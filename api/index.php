@@ -14,7 +14,8 @@ $halaman = [
 if (str_starts_with($path, '/assets/')) {
     $file = realpath(__DIR__ . '/..' . $path);
     if ($file && str_starts_with($file, realpath(__DIR__ . '/../assets')) && is_file($file)) {
-        header('Content-Type: ' . (str_ends_with($file, '.css') ? 'text/css' : 'application/octet-stream'));
+        $jenis_file = ['css' => 'text/css', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'svg' => 'image/svg+xml'];
+        header('Content-Type: ' . ($jenis_file[strtolower(pathinfo($file, PATHINFO_EXTENSION))] ?? 'application/octet-stream'));
         readfile($file);
         exit;
     }

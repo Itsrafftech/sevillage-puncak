@@ -51,33 +51,41 @@ $judul = 'Laporan';
 $aktif = 'laporan';
 require __DIR__ . '/../layout/header.php';
 ?>
-<h1>Laporan Pendapatan</h1>
+<div class="kepala">
+    <div>
+        <h1>Laporan Pendapatan</h1>
+        <p class="redup">Periode: <?= $semua_waktu ? 'semua waktu' : e(tanggal($dari) . ' s/d ' . tanggal($sampai)) ?></p>
+    </div>
+</div>
 <?php if ($galat): ?><div class="pesan pesan-error"><?= e($galat) ?></div><?php endif; ?>
 <form class="filter" method="get">
     <label>Dari <input type="date" name="dari" value="<?= e($dari) ?>"></label>
     <label>Sampai <input type="date" name="sampai" value="<?= e($sampai) ?>"></label>
-    <button type="submit">Tampilkan</button>
-    <a class="tombol biasa" href="/laporan/index.php?semua=1">Semua waktu</a>
+    <button class="tombol tombol-utama" type="submit">Tampilkan</button>
+    <a class="tombol tombol-garis" href="/laporan/index.php?semua=1">Semua waktu</a>
 </form>
-<p class="redup">Periode: <?= $semua_waktu ? 'semua waktu' : e(tanggal($dari) . ' s/d ' . tanggal($sampai)) ?></p>
 
-<div class="grid-kartu">
-    <div class="kotak kartu"><span class="redup">Total pendapatan</span><strong><?= e(rupiah($total['total'])) ?></strong></div>
-    <div class="kotak kartu"><span class="redup">Jumlah transaksi</span><strong><?= e($total['jml']) ?></strong></div>
+<div class="ringkasan">
+    <div class="kartu angka"><span>Total pendapatan</span><strong><?= e(rupiah($total['total'])) ?></strong></div>
+    <div class="kartu angka"><span>Jumlah transaksi</span><strong><?= e($total['jml']) ?></strong></div>
 </div>
 
 <?php
 function tabel_laporan($judul, $label, $data, $dengan_total = true) { ?>
-<div class="kotak tabel-wrap">
-    <h2><?= e($judul) ?></h2>
-    <table>
-        <tr><th><?= e($label) ?></th><th class="kanan">Jumlah</th><?php if ($dengan_total): ?><th class="kanan">Total</th><?php endif; ?></tr>
+<div class="kartu">
+    <div class="kartu-judul"><h2><?= e($judul) ?></h2></div>
+    <div class="tabel-geser">
+    <table class="tabel">
+        <thead><tr><th><?= e($label) ?></th><th class="kanan">Jumlah</th><?php if ($dengan_total): ?><th class="kanan">Total</th><?php endif; ?></tr></thead>
+        <tbody>
         <?php foreach ($data as $r): ?>
         <tr><td><?= e($r['nama']) ?></td><td class="kanan"><?= e($r['jumlah']) ?></td>
             <?php if ($dengan_total): ?><td class="kanan"><?= e(rupiah($r['total'])) ?></td><?php endif; ?></tr>
         <?php endforeach; ?>
         <?php if (!$data): ?><tr><td colspan="3" class="redup">Tidak ada data pada periode ini.</td></tr><?php endif; ?>
+        </tbody>
     </table>
+    </div>
 </div>
 <?php }
 tabel_laporan('Pendapatan per jenis layanan', 'Jenis layanan', $per_jenis);

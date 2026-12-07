@@ -31,12 +31,18 @@ $judul = 'Tambah Reservasi';
 $aktif = 'reservasi';
 require __DIR__ . '/../layout/header.php';
 ?>
-<h1>Tambah Reservasi</h1>
-<div class="kotak">
-    <?php foreach ($galat as $g): ?><div class="pesan pesan-error"><?= e($g) ?></div><?php endforeach; ?>
-    <?php form_reservasi($v); ?>
-        <button type="submit">Simpan</button>
-        <a class="tombol biasa" href="/reservasi/index.php">Batal</a>
-    </form>
+<p class="jejak"><a href="/reservasi/index.php">Reservasi</a> / Tambah</p>
+<div class="kepala"><h1>Tambah Reservasi</h1></div>
+<div class="form-samping">
+    <div class="kartu kartu-isi">
+        <?php foreach ($galat as $g): ?><div class="pesan pesan-error"><?= e($g) ?></div><?php endforeach; ?>
+        <?php form_reservasi($v); ?>
+            <div class="aksi-form">
+                <button class="tombol tombol-utama" type="submit">Simpan</button>
+                <a class="tombol tombol-garis" href="/reservasi/index.php">Batal</a>
+            </div>
+        </form>
+    </div>
+    <?php kartu_aturan(); ?>
 </div>
 <?php require __DIR__ . '/../layout/footer.php'; ?>

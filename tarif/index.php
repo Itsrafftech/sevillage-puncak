@@ -16,8 +16,12 @@ $judul = 'Tarif';
 $aktif = 'tarif';
 require __DIR__ . '/../layout/header.php';
 ?>
-<h1>Riwayat Tarif</h1>
-<p class="redup">Setiap perubahan harga tercatat sebagai periode baru, sehingga tarif lama tetap bisa ditelusuri.</p>
+<div class="kepala">
+    <div>
+        <h1>Riwayat Tarif</h1>
+        <p class="redup">Setiap perubahan harga tercatat sebagai periode baru, sehingga tarif lama tetap bisa ditelusuri.</p>
+    </div>
+</div>
 <form class="filter" method="get">
     <label>Layanan
         <select name="layanan">
@@ -27,11 +31,12 @@ require __DIR__ . '/../layout/header.php';
             <?php endforeach; ?>
         </select>
     </label>
-    <button type="submit">Tampilkan</button>
+    <button class="tombol tombol-garis" type="submit">Tampilkan</button>
 </form>
-<div class="kotak tabel-wrap">
-<table>
-    <tr><th>Layanan</th><th>Jenis hari</th><th class="kanan">Harga</th><th>Berlaku mulai</th><th>Berlaku sampai</th><th>Keterangan</th></tr>
+<div class="kartu tabel-geser">
+<table class="tabel">
+    <thead><tr><th>Layanan</th><th>Jenis hari</th><th class="kanan">Harga</th><th>Berlaku mulai</th><th>Berlaku sampai</th><th>Keterangan</th></tr></thead>
+    <tbody>
     <?php foreach ($daftar as $t):
         $berlaku = $t['berlaku_mulai'] <= $hari_ini && ($t['berlaku_sampai'] === null || $t['berlaku_sampai'] >= $hari_ini);
     ?>
@@ -45,6 +50,8 @@ require __DIR__ . '/../layout/header.php';
     </tr>
     <?php endforeach; ?>
     <?php if (!$daftar): ?><tr><td colspan="6" class="redup">Tidak ada data.</td></tr><?php endif; ?>
+    </tbody>
 </table>
 </div>
+<p class="jumlah">Menampilkan <?= count($daftar) ?> tarif</p>
 <?php require __DIR__ . '/../layout/footer.php'; ?>

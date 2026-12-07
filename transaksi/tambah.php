@@ -105,53 +105,59 @@ $judul = 'Transaksi Tiket';
 $aktif = 'transaksi';
 require __DIR__ . '/../layout/header.php';
 ?>
-<h1>Transaksi Tiket</h1>
-<div class="kotak">
+<p class="jejak"><a href="/transaksi/index.php">Transaksi</a> / Tambah</p>
+<div class="kepala"><h1>Transaksi Tiket</h1></div>
+<div class="kartu kartu-isi lebar-form">
     <?php foreach ($galat as $g): ?><div class="pesan pesan-error"><?= e($g) ?></div><?php endforeach; ?>
     <form method="post">
         <?= csrf_field() ?>
-        <div class="baris">
-            <label>Pelanggan
-                <select name="id_pelanggan" required>
-                    <option value="">- pilih -</option>
-                    <?php foreach ($pelanggan as $p): ?>
-                        <option value="<?= e($p['id_pelanggan']) ?>" <?= $p['id_pelanggan'] === $v['id_pelanggan'] ? 'selected' : '' ?>>
-                            <?= e($p['id_pelanggan'] . ' - ' . ($p['nama'] ?? '(tanpa nama)') . ($p['is_ots'] ? ' [OTS]' : '')) ?></option>
-                    <?php endforeach; ?>
-                </select>
-                <a class="kecil" href="/pelanggan/tambah.php?kembali=transaksi&ots=1">+ Tambah pelanggan baru</a>
-            </label>
-            <label>Tanggal kunjungan <input type="date" name="tgl" value="<?= e($v['tgl']) ?>" required></label>
+        <div class="kolom">
+            <div class="label-sejajar">
+                <label for="id_pelanggan">Pelanggan <span class="wajib">*</span></label>
+                <a href="/pelanggan/tambah.php?kembali=transaksi&ots=1">+ Pelanggan baru</a>
+            </div>
+            <select name="id_pelanggan" id="id_pelanggan" required>
+                <option value="">- pilih -</option>
+                <?php foreach ($pelanggan as $p): ?>
+                    <option value="<?= e($p['id_pelanggan']) ?>" <?= $p['id_pelanggan'] === $v['id_pelanggan'] ? 'selected' : '' ?>>
+                        <?= e($p['id_pelanggan'] . ' - ' . ($p['nama'] ?? '(tanpa nama)') . ($p['is_ots'] ? ' [OTS]' : '')) ?></option>
+                <?php endforeach; ?>
+            </select>
         </div>
+        <label>Tanggal kunjungan <span class="wajib">*</span> <input type="date" name="tgl" value="<?= e($v['tgl']) ?>" required></label>
         <div class="baris">
-            <label>Metode bayar
+            <label>Metode bayar <span class="wajib">*</span>
                 <select name="metode_bayar"><?php foreach (['Tunai', 'Transfer', 'Debit'] as $m): ?>
                     <option <?= $m === $v['metode_bayar'] ? 'selected' : '' ?>><?= e($m) ?></option><?php endforeach; ?></select>
             </label>
-            <label>Kanal penjualan
+            <label>Kanal penjualan <span class="wajib">*</span>
                 <select name="kanal"><?php foreach (['Loket', 'WhatsApp', 'Tiket.com'] as $k): ?>
                     <option <?= $k === $v['kanal'] ? 'selected' : '' ?>><?= e($k) ?></option><?php endforeach; ?></select>
-                <span class="kecil">Tiket.com hanya untuk layanan penginapan.</span>
+                <span class="bantuan">Tiket.com hanya untuk layanan penginapan.</span>
             </label>
         </div>
-        <h2>Layanan</h2>
-        <?php for ($i = 0; $i < BARIS; $i++): ?>
-        <div class="baris" style="grid-template-columns: 3fr 1fr">
-            <label>Layanan <?= $i + 1 ?>
-                <select name="layanan[<?= $i ?>]">
-                    <option value="">- kosongkan jika tidak dipakai -</option>
-                    <?php foreach ($layanan as $l): ?>
-                        <option value="<?= e($l['id_layanan']) ?>" <?= $l['id_layanan'] === $v['baris'][$i]['layanan'] ? 'selected' : '' ?>>
-                            <?= e($l['nama_layanan'] . ' (' . $l['jenis_layanan'] . ($l['min_pax'] ? ', min ' . $l['min_pax'] . ' orang' : '') . ')') ?></option>
-                    <?php endforeach; ?>
-                </select>
-            </label>
-            <label>Jumlah <input type="number" name="jumlah[<?= $i ?>]" min="1" value="<?= e($v['baris'][$i]['jumlah']) ?>"></label>
-        </div>
-        <?php endfor; ?>
+        <fieldset>
+            <legend>Layanan <span class="wajib">*</span></legend>
+            <?php for ($i = 0; $i < BARIS; $i++): ?>
+            <div class="baris-layanan">
+                <label>Layanan <?= $i + 1 ?>
+                    <select name="layanan[<?= $i ?>]">
+                        <option value="">- kosongkan jika tidak dipakai -</option>
+                        <?php foreach ($layanan as $l): ?>
+                            <option value="<?= e($l['id_layanan']) ?>" <?= $l['id_layanan'] === $v['baris'][$i]['layanan'] ? 'selected' : '' ?>>
+                                <?= e($l['nama_layanan'] . ' (' . $l['jenis_layanan'] . ($l['min_pax'] ? ', min ' . $l['min_pax'] . ' orang' : '') . ')') ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+                <label>Jumlah <input type="number" name="jumlah[<?= $i ?>]" min="1" value="<?= e($v['baris'][$i]['jumlah']) ?>"></label>
+            </div>
+            <?php endfor; ?>
+        </fieldset>
         <p class="kecil redup">Harga otomatis dari tarif yang berlaku pada tanggal kunjungan (Weekday/Weekend). Untuk penginapan, jumlah = jumlah malam.</p>
-        <button type="submit">Simpan transaksi</button>
-        <a class="tombol biasa" href="/transaksi/index.php">Batal</a>
+        <div class="aksi-form">
+            <button class="tombol tombol-utama" type="submit">Simpan transaksi</button>
+            <a class="tombol tombol-garis" href="/transaksi/index.php">Batal</a>
+        </div>
     </form>
 </div>
 <?php require __DIR__ . '/../layout/footer.php'; ?>

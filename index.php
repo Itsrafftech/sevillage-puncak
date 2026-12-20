@@ -114,6 +114,19 @@ require __DIR__ . '/layout/header.php';
     <?php if ($aksi): ?><a class="tombol banner-aksi" href="<?= e($aksi[1]) ?>"><?= e($aksi[0]) ?></a><?php endif; ?>
 </div>
 
+<?php if (boleh_menu('pelanggan')): ?>
+<form class="panel-cari panel-cari-dashboard" method="get" action="/pelanggan/index.php" role="search">
+    <label for="cari-cepat">Cari pelanggan cepat</label>
+    <div class="panel-cari-isi">
+        <div class="cari">
+            <?= ikon('cari') ?>
+            <input id="cari-cepat" type="text" name="cari" placeholder="Ketik nama atau nomor HP pelanggan">
+        </div>
+        <button class="tombol tombol-utama" type="submit">Cari</button>
+    </div>
+</form>
+<?php endif; ?>
+
 <div class="ringkasan">
     <?php foreach ($kartu as $k): ?>
         <a class="kartu angka" href="<?= e($k[3]) ?>">

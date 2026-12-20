@@ -5,14 +5,15 @@ wajib_akses('reservasi');
 $cari = trim($_GET['cari'] ?? '');
 $status = $_GET['status'] ?? '';
 
-$s = $db->prepare("SELECT r.*, p.nama AS nama_pelanggan, l.nama_layanan, r.tgl_check_out - r.tgl_check_in AS malam
+$s = $db->prepare("SELECT r.*, p.nama AS nama_pelanggan, p.no_telepon, l.nama_layanan, r.tgl_check_out - r.tgl_check_in AS malam
     FROM reservasi_penginapan r
     JOIN pelanggan p ON p.id_pelanggan = r.id_pelanggan
     JOIN layanan l ON l.id_layanan = r.id_layanan
-    WHERE (:c = '' OR r.id_reservasi ILIKE :p OR p.nama ILIKE :p)
+    WHERE (:c = '' OR r.id_reservasi ILIKE :p OR p.nama ILIKE :p
+        OR (:h <> '' AND regexp_replace(COALESCE(p.no_telepon, ''), '[^0-9]', '', 'g') LIKE :h))
         AND (:s = '' OR r.status_reservasi = :s)
     ORDER BY r.tgl_check_in DESC, r.id_reservasi DESC LIMIT 100");
-$s->execute([':c' => $cari, ':p' => '%' . $cari . '%', ':s' => $status]);
+$s->execute(param_cari($cari) + [':s' => $status]);
 $daftar = $s->fetchAll();
 
 $judul = 'Reservasi';
@@ -34,9 +35,9 @@ require __DIR__ . '/../layout/header.php';
 <form class="filter" method="get">
     <input type="hidden" name="status" value="<?= e($status) ?>">
     <label class="cari">
-        <span class="tersembunyi">Cari kode atau nama pelanggan</span>
+        <span class="tersembunyi">Cari kode, nama, atau nomor HP pelanggan</span>
         <?= ikon('cari') ?>
-        <input type="text" name="cari" value="<?= e($cari) ?>" placeholder="Cari kode atau nama pelanggan">
+        <input type="text" name="cari" value="<?= e($cari) ?>" placeholder="Cari kode, nama, atau no. HP pelanggan">
     </label>
     <button class="tombol tombol-garis" type="submit">Cari</button>
 </form>
@@ -46,8 +47,8 @@ require __DIR__ . '/../layout/header.php';
     <tbody>
     <?php foreach ($daftar as $r): ?>
     <tr>
-        <td><?= e($r['id_reservasi']) ?></td>
-        <td><?= e($r['nama_pelanggan']) ?></td>
+        <td><?= sorot($r['id_reservasi'], $cari) ?></td>
+        <td><?= sorot($r['nama_pelanggan'], $cari) ?><?= $r['no_telepon'] ? '<span class="sub-hp">' . sorot_hp($r['no_telepon'], $cari) . '</span>' : '' ?></td>
         <td><?= e($r['nama_layanan'] . ' #' . $r['no_unit']) ?></td>
         <td><?= e(tanggal($r['tgl_check_in'])) ?></td>
         <td><?= e(tanggal($r['tgl_check_out'])) ?> <span class="redup kecil">(<?= e($r['malam']) ?> malam)</span></td>

@@ -4,11 +4,17 @@ wajib_akses('pelanggan');
 
 $cari = trim($_GET['cari'] ?? '');
 
-$s = $db->prepare("SELECT * FROM pelanggan
-    WHERE (:c = '' OR nama ILIKE :p OR no_telepon ILIKE :p)
-    ORDER BY id_pelanggan DESC LIMIT 50");
-$s->execute([':c' => $cari, ':p' => '%' . $cari . '%']);
+$syarat = "(:c = '' OR nama ILIKE :p
+    OR (:h <> '' AND regexp_replace(COALESCE(no_telepon, ''), '[^0-9]', '', 'g') LIKE :h))";
+$param = param_cari($cari);
+
+$s = $db->prepare("SELECT * FROM pelanggan WHERE $syarat ORDER BY id_pelanggan DESC LIMIT 50");
+$s->execute($param);
 $daftar = $s->fetchAll();
+
+$h = $db->prepare("SELECT COUNT(*) FROM pelanggan WHERE $syarat");
+$h->execute($param);
+$total = (int)$h->fetchColumn();
 
 $judul = 'Pelanggan';
 $aktif = 'pelanggan';
@@ -21,14 +27,23 @@ require __DIR__ . '/../layout/header.php';
     </div>
     <?php if (boleh_tulis('pelanggan')): ?><a class="tombol tombol-utama" href="/pelanggan/tambah.php">+ Tambah pelanggan</a><?php endif; ?>
 </div>
-<form class="filter" method="get">
-    <label class="cari">
-        <span class="tersembunyi">Cari nama atau no. telepon</span>
-        <?= ikon('cari') ?>
-        <input type="text" name="cari" value="<?= e($cari) ?>" placeholder="Cari nama atau no. telepon">
-    </label>
-    <button class="tombol tombol-garis" type="submit">Cari</button>
+<form class="panel-cari" method="get" role="search">
+    <label for="cari-pelanggan">Cari pelanggan berdasarkan nama atau nomor HP</label>
+    <div class="panel-cari-isi">
+        <div class="cari">
+            <?= ikon('cari') ?>
+            <input id="cari-pelanggan" type="text" name="cari" value="<?= e($cari) ?>" placeholder="Contoh: Rizki atau 0812 0000 0001" autofocus>
+        </div>
+        <button class="tombol tombol-utama" type="submit">Cari</button>
+    </div>
+    <p class="redup kecil">Nomor HP boleh ditulis dengan spasi, tanda hubung, atau awalan +62.</p>
 </form>
+<?php if ($cari !== ''): ?>
+<div class="hasil-cari">
+    <span>Ditemukan <strong><?= $total ?></strong> pelanggan untuk &ldquo;<?= e($cari) ?>&rdquo;</span>
+    <a href="/pelanggan/index.php">Hapus pencarian</a>
+</div>
+<?php endif; ?>
 <div class="kartu tabel-geser">
 <table class="tabel">
     <thead><tr><th>ID</th><th>Nama</th><th>No. telepon</th><th>Jenis</th><th>Rombongan</th><th></th></tr></thead>
@@ -41,8 +56,8 @@ require __DIR__ . '/../layout/header.php';
     ?>
     <tr>
         <td><?= e($p['id_pelanggan']) ?></td>
-        <td><?= e($p['nama'] ?? '(tanpa nama)') ?></td>
-        <td><?= e($p['no_telepon'] ?? '-') ?></td>
+        <td><?= $p['nama'] === null ? '(tanpa nama)' : sorot($p['nama'], $cari) ?></td>
+        <td><?= sorot_hp($p['no_telepon'], $cari) ?></td>
         <td><?= e(implode(', ', $jenis)) ?></td>
         <td><?= e($p['nama_rombongan'] ?? '-') ?></td>
         <td class="aksi">
@@ -60,5 +75,5 @@ require __DIR__ . '/../layout/header.php';
     </tbody>
 </table>
 </div>
-<p class="jumlah">Menampilkan <?= count($daftar) ?> pelanggan, maksimal 50 data terbaru.</p>
+<p class="jumlah">Menampilkan <?= count($daftar) ?> dari <?= $total ?> pelanggan, maksimal 50 data terbaru.</p>
 <?php require __DIR__ . '/../layout/footer.php'; ?>

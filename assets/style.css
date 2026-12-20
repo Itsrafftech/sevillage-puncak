@@ -110,6 +110,18 @@ legend { padding: 0; margin-bottom: 4px; font-size: 13px; font-weight: 600; }
 .filter .cari { position: relative; flex: 1; min-width: 220px; max-width: 420px; }
 .cari .ikon { position: absolute; left: 12px; bottom: 12px; color: var(--teks-redup); }
 .cari input[type=text] { margin: 0; padding-left: 40px; }
+.panel-cari { margin-bottom: 16px; padding: 18px 20px; border: 1px solid var(--garis); border-left: 4px solid var(--utama); border-radius: 12px; background: var(--kartu); }
+.panel-cari label { display: block; margin: 0 0 10px; font-size: 15px; font-weight: 700; color: var(--teks); }
+.panel-cari-isi { display: flex; flex-wrap: wrap; gap: 10px; }
+.panel-cari .cari { position: relative; flex: 1; min-width: 240px; max-width: 560px; }
+.panel-cari input[type=text] { margin: 0; min-height: 48px; font-size: 16px; }
+.panel-cari .tombol { min-height: 48px; padding: 0 24px; }
+.panel-cari p { margin: 8px 0 0; }
+.panel-cari .cari .ikon { bottom: 14px; }
+.hasil-cari { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; padding: 10px 16px; border-radius: 8px; background: var(--hijau-latar); color: var(--hijau-teks); font-size: 14px; }
+.hasil-cari a { font-weight: 600; color: var(--hijau-teks); }
+mark { padding: 0 2px; border-radius: 3px; background: var(--kuning-latar); color: var(--kuning-teks); font-weight: 600; }
+.sub-hp { display: block; margin-top: 2px; font-size: 12px; color: var(--teks-redup); }
 .tab { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
 .tab a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--garis); border-radius: 8px; background: var(--kartu); color: var(--teks); font-size: 14px; font-weight: 600; text-decoration: none; }
 .tab a.aktif { background: var(--sidebar); border-color: var(--sidebar); color: var(--putih); }

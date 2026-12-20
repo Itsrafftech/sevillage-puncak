@@ -158,3 +158,29 @@ function label_status($status) {
     $kelas = strtolower(str_replace(' ', '-', $status));
     return '<span class="badge b-' . e($kelas) . '">' . e($status) . '</span>';
 }
+
+function nomor_hp($cari) {
+    if (!preg_match('/^[\d\s+\-().]+$/', $cari)) return '';
+    $angka = preg_replace('/\D/', '', $cari);
+    if (strpos($angka, '62') === 0) $angka = '0' . substr($angka, 2);
+    return strlen($angka) >= 4 ? $angka : '';
+}
+
+function param_cari($cari) {
+    $hp = nomor_hp($cari);
+    return [':c' => $cari, ':p' => '%' . $cari . '%', ':h' => $hp === '' ? '' : '%' . $hp . '%'];
+}
+
+function sorot($teks, $kunci) {
+    $teks = (string)$teks;
+    if ($kunci === '' || $teks === '') return e($teks);
+    $bagian = preg_split('/(' . preg_quote($kunci, '/') . ')/iu', $teks, -1, PREG_SPLIT_DELIM_CAPTURE);
+    $hasil = '';
+    foreach ($bagian as $i => $b) $hasil .= $i % 2 ? '<mark>' . e($b) . '</mark>' : e($b);
+    return $hasil;
+}
+
+function sorot_hp($telepon, $cari) {
+    $hp = nomor_hp($cari);
+    return sorot($telepon ?? '-', $hp !== '' ? $hp : $cari);
+}

@@ -1783,3 +1783,36 @@ INSERT INTO reservasi_penginapan (id_reservasi, id_pelanggan, id_layanan, no_uni
     ('R-005', 'P-005', 'L-033', 1, 'K-008', 'T-010', '2026-11-09', '2026-11-10', '2026-11-12', 4, 'Bus', 'WhatsApp', 'Check-in'),
     ('R-006', 'P-001', 'L-031', 2, 'K-008', NULL, '2026-11-10', '2026-11-20', '2026-11-22', 2, 'Mobil', 'WhatsApp', 'Dipesan'),
     ('R-007', 'P-005', 'L-031', 1, 'K-008', NULL, '2026-11-10', '2026-11-14', '2026-11-15', 3, NULL, 'WhatsApp', 'Dipesan');
+
+UPDATE karyawan k
+SET job_desk = j.tugas
+FROM (VALUES
+    ('DEP-01', 'Menetapkan arah dan kebijakan usaha kawasan'),
+    ('DEP-02', 'Mengelola operasional harian seluruh unit layanan'),
+    ('DEP-03', 'Mengelola surat, jadwal, dan administrasi pimpinan'),
+    ('DEP-04', 'Mengelola data kepegawaian dan penggajian karyawan'),
+    ('DEP-05', 'Menjaga kebersihan area kawasan wisata'),
+    ('DEP-06', 'Mencatat pembayaran dan menyusun laporan keuangan'),
+    ('DEP-07', 'Mendukung operasional unit usaha Asas Jyad'),
+    ('DEP-08', 'Mempromosikan layanan dan menjalin kerja sama rombongan'),
+    ('DEP-09', 'Melayani reservasi, check-in, dan check-out tamu penginapan'),
+    ('DEP-10', 'Menyiapkan dan merapikan unit penginapan'),
+    ('DEP-11', 'Memelihara sistem informasi dan jaringan'),
+    ('DEP-12', 'Memelihara instalasi mekanikal dan elektrikal'),
+    ('DEP-13', 'Membangun dan memperbaiki fasilitas kawasan'),
+    ('DEP-14', 'Mengelola persediaan barang dan logistik'),
+    ('DEP-15', 'Melayani pengunjung di restoran Sunda Plus'),
+    ('DEP-16', 'Menjaga keamanan dan ketertiban kawasan'),
+    ('DEP-17', 'Mengantar tamu dan kebutuhan operasional'),
+    ('DEP-18', 'Mengoperasikan wahana dan memeriksa syarat keselamatan pengunjung'),
+    ('DEP-19', 'Melayani penjualan tiket dan mencatat transaksi di loket'),
+    ('DEP-20', 'Mendokumentasikan pengunjung dan menjual foto'),
+    ('DEP-21', 'Melayani penjualan makanan di food court'),
+    ('DEP-22', 'Melayani pengunjung di kafe Kopi Kabut'),
+    ('DEP-23', 'Merawat taman dan tanaman kawasan'),
+    ('DEP-24', 'Mengelola fasilitas sport center'),
+    ('DEP-25', 'Mencuci linen penginapan dan seragam'),
+    ('DEP-26', 'Merawat kebun kopi'),
+    ('DEP-27', 'Melayani perawatan spa pengunjung')
+) AS j (id_departemen, tugas)
+WHERE k.id_departemen = j.id_departemen;

@@ -4,13 +4,14 @@ wajib_akses('transaksi');
 
 $cari = trim($_GET['cari'] ?? '');
 
-$s = $db->prepare("SELECT v.*, p.nama AS nama_pelanggan, r.id_reservasi
+$s = $db->prepare("SELECT v.*, p.nama AS nama_pelanggan, p.no_telepon, r.id_reservasi
     FROM v_transaksi v
     JOIN pelanggan p ON p.id_pelanggan = v.id_pelanggan
     LEFT JOIN reservasi_penginapan r ON r.id_transaksi = v.id_transaksi
-    WHERE (:c = '' OR v.id_transaksi ILIKE :p OR p.nama ILIKE :p)
+    WHERE (:c = '' OR v.id_transaksi ILIKE :p OR p.nama ILIKE :p
+        OR (:h <> '' AND regexp_replace(COALESCE(p.no_telepon, ''), '[^0-9]', '', 'g') LIKE :h))
     ORDER BY v.waktu_transaksi DESC, v.id_transaksi DESC LIMIT 100");
-$s->execute([':c' => $cari, ':p' => '%' . $cari . '%']);
+$s->execute(param_cari($cari));
 $daftar = $s->fetchAll();
 
 $judul = 'Transaksi';
@@ -26,9 +27,9 @@ require __DIR__ . '/../layout/header.php';
 </div>
 <form class="filter" method="get">
     <label class="cari">
-        <span class="tersembunyi">Cari kode atau nama pelanggan</span>
+        <span class="tersembunyi">Cari kode, nama, atau nomor HP pelanggan</span>
         <?= ikon('cari') ?>
-        <input type="text" name="cari" value="<?= e($cari) ?>" placeholder="Cari kode atau nama pelanggan">
+        <input type="text" name="cari" value="<?= e($cari) ?>" placeholder="Cari kode, nama, atau no. HP pelanggan">
     </label>
     <button class="tombol tombol-garis" type="submit">Cari</button>
 </form>
@@ -38,9 +39,9 @@ require __DIR__ . '/../layout/header.php';
     <tbody>
     <?php foreach ($daftar as $t): ?>
     <tr>
-        <td><?= e($t['id_transaksi']) ?></td>
+        <td><?= sorot($t['id_transaksi'], $cari) ?></td>
         <td><?= e(tanggal($t['waktu_transaksi'])) ?> <span class="redup kecil"><?= e(substr($t['waktu_transaksi'], 11, 5)) ?></span></td>
-        <td><?= e($t['nama_pelanggan']) ?></td>
+        <td><?= $t['nama_pelanggan'] === null ? '(tanpa nama)' : sorot($t['nama_pelanggan'], $cari) ?><?= $t['no_telepon'] ? '<span class="sub-hp">' . sorot_hp($t['no_telepon'], $cari) . '</span>' : '' ?></td>
         <td><?= e($t['kanal_pemesanan']) ?></td>
         <td><?= e($t['metode_bayar']) ?></td>
         <td class="kanan"><?= e(rupiah($t['total_bayar'])) ?></td>
